@@ -7,3 +7,8 @@ test/sample.md
 test/sample_answer.md
 test/test1.md
 test/test1_answer.md
+
+# >>> practice (practice/_build/publish.py가 관리)
+practice/
+data/weekly/practice/
+# <<< practice

@@ -101,9 +101,34 @@ def validate_folder(folder, label, must_run=True, must_not_contain_todo=False):
                 check(f"{label}/{name}: 실행 성공", False, str(e)[:200])
 
 
+def validate_practice():
+    """종합 실습 문제(practice/setNN_*/, 있을 때만): 학생용에 빈칸, 정답에 빈칸 없음, 정답은 같은 폴더 CSV로 실행 성공."""
+    from nbclient import NotebookClient
+    for sol in sorted(glob.glob(os.path.join(BASE, "practice", "set*", "set*_solution.ipynb"))):
+        name = os.path.basename(sol)
+        stu = sol.replace("_solution.ipynb", "_student.ipynb")
+        check(f"practice/{name}: 학생용 짝 존재", os.path.exists(stu))
+        if os.path.exists(stu):
+            src = "\n".join(c.source for c in nbformat.read(stu, as_version=4).cells if c.cell_type == "code")
+            check(f"practice/{name}: 학생용에 빈칸 있음", "____" in src)
+        nb = nbformat.read(sol, as_version=4)
+        check(f"practice/{name}: 정답에 TODO/빈칸 없음",
+              not any("TODO" in c.source or "____" in c.source for c in nb.cells))
+        try:
+            with tempfile.TemporaryDirectory() as work:
+                for csv in glob.glob(os.path.join(os.path.dirname(sol), "*.csv")):
+                    shutil.copy(csv, work)
+                NotebookClient(nb, timeout=120, kernel_name="python3",
+                               resources={"metadata": {"path": work}}).execute()
+            check(f"practice/{name}: 실행 성공", True)
+        except Exception as e:  # noqa: BLE001
+            check(f"practice/{name}: 실행 성공", False, str(e)[:200])
+
+
 def main():
     validate_folder(STUDENT, "student", must_run=False)
     validate_folder(SOLUTIONS, "solutions", must_run=True, must_not_contain_todo=True)
+    validate_practice()
 
     total = len(RESULTS)
     passed = sum(1 for _, s, _ in RESULTS if s == "PASS")
