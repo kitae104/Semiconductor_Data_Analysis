@@ -20,7 +20,7 @@
     <span class="badge purple">9차시 실습지</span>
     <h1>머신러닝 예측 모델 만들고 새 로트 예측하기 — 실습지</h1>
     <p class="lede">문제 1·2·4는 공정 기록 <code><a href="../../data/weekly/week09/week09_pass_fail_train.csv" target="_blank" rel="noopener">week09_pass_fail_train.csv</a></code>(750행 9열)과 새 로트 <code><a href="../../data/weekly/week09/week09_new_lots_to_predict.csv" target="_blank" rel="noopener">week09_new_lots_to_predict.csv</a></code>(9개)로,
-    문제 3은 웨이퍼 맵 요약 <code><a href="../../data/weekly/week09/week09_orange_wafer_patterns.csv" target="_blank" rel="noopener">week09_orange_wafer_patterns.csv</a></code>(240장)과 새 웨이퍼 <code><a href="../../data/weekly/week09/week09_orange_new_wafers.csv" target="_blank" rel="noopener">week09_orange_new_wafers.csv</a></code>(10장)로, 문제 5는 강의 PART 2의 ChatGPT 응답 예시로 푼다.
+    문제 3은 웨이퍼 맵 요약 <code><a href="../../data/weekly/week09/week09_orange_wafer_patterns.csv" target="_blank" rel="noopener">week09_orange_wafer_patterns.csv</a></code>(240장)과 새 웨이퍼 <code><a href="../../data/weekly/week09/week09_orange_new_wafers.csv" target="_blank" rel="noopener">week09_orange_new_wafers.csv</a></code>(10장)로 푼다.
     공정 지도 위치: 공정 기록 = ②~⑤ + 세정의 공정 조건과 검사 결과(공정 중간 검사 + ⑦ EDS 결과를 모은 교육용 설정), 새 로트 = ⑦ 검사 전 / 웨이퍼 맵 요약 = ⑦ EDS 웨이퍼 맵.
     <code>합격여부</code>는 <b>1 = 합격, -1 = 불합격</b>이다. 설비 4대(EQ-01~EQ-04)가 여러 공정 기록을 함께 남겼다(교육용 가상 기록).</p>
     <p class="lede">문제 1·2는 학생용 노트북 6단계와 같다 — 노트북 1~3단계 셀을 먼저 실행해 <code>df</code>, <code>y</code>와 6개 열 모델의 정확도를 만들어 둔다.</p>
@@ -171,21 +171,6 @@ print(f"온도_C 한 열 정확도: {round(acc1 * 100, 1)}%")</pre>
       <b class="tag">체크포인트</b> Confusion Matrix 표가 비어 있으면 Tree에서 Test and Score로 가는 선이 빠졌다. CA가 0.740쯤이면 Tree 깊이가 100으로 남아 있다(Tree Viewer 정보 줄이 <code>169 nodes</code>쯤으로 크다) — 깊이를 4로 바꾼다. 0.68쯤을 적었다면 AUC 칸을 읽은 것이다.
       Orange는 빈칸 행을 지우지 않고 750행을 모두 쓴다 — 표의 합계(∑)가 750이면 맞다. Predictions의 확률이 위 정답과 다르면 Tree를 <b>위</b> File(학습용)에 이었는지, 깊이가 4인지 확인한다.
     </div>
-  </section>
-
-  <section class="block">
-    <h2>문제 5 — 보고 문장 고쳐 쓰기</h2>
-    <p>강의 PART 2의 "응답 예시(실제 AI 응답 아님 · 틀린 곳이 숨어 있음)"에서 틀린 숫자와 원인 단정 문장을 찾아 고치고, 팀장에게 보낼 최종 보고 문장 세 개를 쓰자.</p>
-    <div class="callout practice">
-      <b class="tag">문장 틀</b> "새 로트 9개 중 결정 트리가 불합격으로 예측한 로트는 ____개(____번째 로트, ______)입니다.
-      모델 정확도는 ____%로 모두 합격이라고 찍는 기준선 ____%와 큰 차이가 없어, 이 예측은 어느 로트부터 먼저 살펴볼지 정하는 참고로만 쓰고 온도 같은 공정 조건은 ________로만 봅니다.
-      이 결과는 ____________로 만든 것입니다."
-    </div>
-    <p>이어서 판단해 보자: <b>이 숫자만으로 "이 모델로 검사를 줄여도 된다"고 보고해도 될까?</b> 문제 4의 놓친 불합격 수를 근거로 한 줄 적는다.</p>
-    <button class="reveal-btn">예시 답안 보기</button>
-    <div class="answer-box">"새 로트 9개 중 결정 트리가 불합격으로 예측한 로트는 1개(3번째 로트, 식각·EQ-04)입니다. 모델 정확도는 80.3%로 모두 합격이라고 찍는 기준선 78.9%와 큰 차이가 없어, 이 예측은 어느 로트부터 먼저 살펴볼지 정하는 참고로만 쓰고 온도 같은 공정 조건은 불합격의 원인 후보로만 봅니다. 이 결과는 교육용 가상 데이터로 만든 것입니다."<br>
-      고친 곳: 응답 예시의 "2개" → <b>1개</b>, "온도가 낮아서 불합격이 생깁니다" → 온도는 <b>불합격의 원인 후보</b>로만 본다. 이 두 곳은 연습을 위해 일부러 심은 오류였다.<br>
-      판단(예): "안 된다. Orange 교차검증에서 실제 불합격 155건 중 119건을 합격으로 놓쳤다. 지금 모델은 먼저 살펴볼 로트를 고르는 참고까지만 쓸 수 있고, ⑦ 검사를 대신할 수 없다."</div>
   </section>
 
   <div class="nav-buttons">

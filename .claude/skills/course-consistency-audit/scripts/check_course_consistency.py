@@ -503,7 +503,8 @@ def check_v3(scope: str, week: int) -> None:
     worksheet = os.path.join(folder, "worksheet.html")
     if week not in NO_WORKSHEET_WEEKS and os.path.exists(worksheet):
         n = len(WORKSHEET_PROBLEM_RE.findall(read(worksheet)))
-        warn_if(scope, f"lectures/{scope}/worksheet.html 문제 5개", n == 5, f"{n}개")
+        expected = 4 if week == 9 else 5  # 9차시는 해석 문제(옛 문제 5) 제거, 2026-12-04
+        warn_if(scope, f"lectures/{scope}/worksheet.html 문제 {expected}개", n == expected, f"{n}개")
 
     boxes = index.count(LOOKUP_BOX)
     warn_if(scope, f"{rel_index} 찾아보기 상자 3~6개", 3 <= boxes <= 6, f"{boxes}개")
