@@ -23,16 +23,16 @@
     문제 3은 웨이퍼 맵 요약 <code><a href="../../data/weekly/week09/week09_orange_wafer_patterns.csv" target="_blank" rel="noopener">week09_orange_wafer_patterns.csv</a></code>(240장)과 새 웨이퍼 <code><a href="../../data/weekly/week09/week09_orange_new_wafers.csv" target="_blank" rel="noopener">week09_orange_new_wafers.csv</a></code>(10장)로 푼다.
     공정 지도 위치: 공정 기록 = ②~⑤ + 세정의 공정 조건과 검사 결과(공정 중간 검사 + ⑦ EDS 결과를 모은 교육용 설정), 새 로트 = ⑦ 검사 전 / 웨이퍼 맵 요약 = ⑦ EDS 웨이퍼 맵.
     <code>합격여부</code>는 <b>1 = 합격, -1 = 불합격</b>이다. 설비 4대(EQ-01~EQ-04)가 여러 공정 기록을 함께 남겼다(교육용 가상 기록).</p>
-    <p class="lede">문제 1·2는 학생용 노트북 6단계와 같다 — 노트북 1~3단계 셀을 먼저 실행해 <code>df</code>, <code>y</code>와 6개 열 모델의 정확도를 만들어 둔다.</p>
+    <p class="lede">문제 1·2는 학생용 노트북 5단계와 같다 — 노트북 1~3단계 셀을 먼저 실행해 <code>df</code>, <code>y</code>와 6개 열 모델의 정확도를 만들어 둔다.</p>
     <p class="lede"><b>오늘의 미션</b> — 새 로트 9개 가운데 먼저 살펴볼 로트를 골라 보고하자. 그런데 이 모델은 '무조건 합격'이라고 찍는 것보다 나을까?</p>
   </div>
 
   <section class="block">
-    <h2>문제 1 — 온도_C 한 열로 Feature 만들고 나누기 (노트북 6단계 문제 1)</h2>
+    <h2>문제 1 — 온도_C 한 열로 Feature 만들고 나누기 (노트북 5단계 문제 1)</h2>
     <p>PART 1 Orange에서 트리의 첫 질문은 <code>온도_C</code>였다. 온도 한 열만 보는 모델을 만들어 보자. 먼저 Feature를 만들고 학습용·시험용으로 나눈다.
     힌트: 강의 PART 2 "Feature·Label 나누고 학습용·시험용으로 나누기"의 <code>features</code>·<code>X</code>와 같은 모양이다. 열이 하나여도 대괄호 리스트로 쓴다. 나누는 줄은 2단계와 같고, 이름 끝에만 <code>1</code>을 붙였다.</p>
     <div class="code-block">
-      <div class="code-label"><span>Python — 노트북 6단계 문제 1</span><button class="copy-btn">복사</button></div>
+      <div class="code-label"><span>Python — 노트북 5단계 문제 1</span><button class="copy-btn">복사</button></div>
       <pre><code># TODO: 온도 열 이름 하나를 리스트에 넣고, 그 리스트 변수 이름으로 X1을 만드세요.
 temp_features = [____]
 X1 = df[____]
@@ -60,14 +60,14 @@ print(len(X1_train), len(X1_test))</code></pre>
   </section>
 
   <section class="block">
-    <h2>문제 2 — 온도 한 열 모델 학습하고 채점하기 (노트북 6단계 문제 2)</h2>
+    <h2>문제 2 — 온도 한 열 모델 학습하고 채점하기 (노트북 5단계 문제 2)</h2>
     <p><b>이 셀은 빈칸이 없다.</b> 강의 PART 2 "학습시키고 채점하기"의 코드와 같은 모양으로 직접 쓴다. 바꿀 것은 이름뿐이다.</p>
     <ul class="pt-list">
       <li>모델 이름은 <code>model1</code>, 정확도 이름은 <code>acc1</code>. 데이터는 문제 1의 <code>X1_train</code>·<code>y1_train</code>·<code>X1_test</code>·<code>y1_test</code>.</li>
       <li>설정(<code>max_depth=4, random_state=42</code>)은 그대로 둔다. 출력 문장은 <code>온도_C 한 열 정확도: …%</code>로 쓴다.</li>
     </ul>
     <div class="code-block">
-      <div class="code-label"><span>Python — 노트북 6단계 문제 2</span><button class="copy-btn">복사</button></div>
+      <div class="code-label"><span>Python — 노트북 5단계 문제 2</span><button class="copy-btn">복사</button></div>
       <pre><code># TODO: 여기에 직접 써 보세요 — model1 만들기 → fit(X1_train, y1_train) → acc1 구하기 → print</code></pre>
     </div>
     <p>① 온도 한 열 모델의 정확도는? ② 6개 열 모델(노트북 3단계)과 기준선 78.9%(시험용 147개 중 합격 116개)와 나란히 놓으면 어떤가?

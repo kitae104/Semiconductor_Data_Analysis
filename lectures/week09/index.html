@@ -48,7 +48,6 @@
       <li>Feature(보고 판단할 열)와 Label(맞힐 정답 열), 학습용과 시험용 데이터를 구분해 설명할 수 있다.</li>
       <li>Orange3 Tree·Tree Viewer·Test and Score·Confusion Matrix로 모델을 만들고, 정확도를 "무조건 합격" 기준선과 함께 읽을 수 있다.</li>
       <li><span>Orange3 Predictions와 파이썬 <code>predict()</code>로 새 로트를 예측하고, 확률이 애매한 로트를 "사람이 다시 볼 것"으로 고를 수 있다.</span></li>
-      <li>AI가 쓴 보고 문장의 숫자와 원인 단정을 직접 확인해 "원인 후보" 표현으로 고칠 수 있다.</li>
     </ul>
     <p style="margin-top:.6rem;color:var(--muted);font-size:.9rem;"><b>선수 지식</b>: 8차시 — 기준선, "원인 후보"로 말하기 / 7차시 — 합격률, 웨이퍼 불량 모양 / 6차시 — 웨이퍼 맵 / 5차시 — <code>dropna()</code> / 3차시 — 규칙으로 직접 판정하기</p>
   </section>
@@ -699,7 +698,7 @@
   </section>
 
   <section class="block" id="part2">
-    <h2><span class="step-badge">PART 2</span> 파이썬 + ChatGPT — 같은 모델을 몇 줄로, 보고서 검증까지</h2>
+    <h2><span class="step-badge">PART 2</span> 파이썬 — 같은 모델을 몇 줄로</h2>
     <p>PART 1에서 Orange 위젯으로 한 일을 파이썬 몇 줄로 다시 한다. 짝을 지어 보면 이렇다.</p>
     <div class="tablewrap">
       <table>
@@ -846,56 +845,11 @@ print(f"새 로트 {len(new_lots)}개 중 불합격 예측 {(new_lots['예측'] 
     </div>
   </section>
 
-  <section class="block">
-    <h2>ChatGPT 체험 — 보고서의 틀린 곳 찾기</h2>
-    <p>오늘의 숫자를 ChatGPT에 주고 팀장에게 보낼 보고서를 써 달라고 한다(노트북 5단계).</p>
-    <div class="callout warn"><b class="tag">AI가 쓴 글을 다룰 때</b> 숫자는 <b>직접 확인한 뒤에만</b> 믿는다. "원인 후보라고 쓰라"고 적어도 단정 문장이 섞일 수 있다. 회사의 실제 데이터는 AI에 붙여 넣지 않는다.</div>
-    <div class="code-block">
-      <div class="code-label"><span>ChatGPT에 붙여 넣기 — 복사해서 붙여 넣기 (노트북 5단계)</span><button class="copy-btn">복사</button></div>
-      <pre style="white-space:pre-wrap;"><code>아래는 교육용 가상 데이터로 만든 반도체 공정 합격/불합격 예측 결과야. 팀장에게 보낼 3문장 보고서를 써 줘. 결과를 원인으로 단정하지 말고 "원인 후보"라는 표현을 쓰고, 마지막에 가상 데이터라는 점을 밝혀 줘.
-- 결정 트리 정확도(시험용 147개): 80.3%
-- 기준선(모두 합격이라고 찍었을 때의 정확도): 78.9%
-- Orange Confusion Matrix(결정 트리, 10겹 교차검증, 750건): 실제 불합격 155건 중 119건을 합격으로 예측(놓침)
-- 새 로트 9개 예측: 불합격 1개(3번째 로트), 합격 8개</code></pre>
-    </div>
-    <p>ChatGPT를 쓸 수 없으면 아래 응답 예시(노트북 5단계에도 있다)로 같은 활동을 한다. 내가 받은 답도 같은 방법으로 검증한다.</p>
-    <div class="callout warn">
-      <b class="tag">응답 예시 — 실제 AI 응답 아님 · 틀린 곳이 숨어 있음</b>
-      <p>새 로트 9개 중 결정 트리가 불합격으로 예측한 로트는 2개이며, 3번째 로트(식각·EQ-04, 온도 289.8도)가 그중 하나입니다.
-      모델 정확도는 80.3%로 모두 합격이라고 찍는 기준선 78.9%와 큰 차이가 없고, Orange 교차검증에서는 실제 불합격 155건 중 119건을 합격으로 놓쳤습니다.
-      3번째 로트는 온도가 낮아서 불합격이 생깁니다(이 결과는 교육용 가상 데이터로 만든 것입니다).</p>
-    </div>
-    <div class="callout practice"><b class="tag">틀린 곳 찾기</b>
-      <ol>
-        <li>보고서 속 숫자에 모두 동그라미를 친다.</li>
-        <li>숫자마다 출처와 맞춘다. 정확도·기준선·불합격 예측 개수·로트 정보는 노트북 5단계 숫자 대조 셀의 출력(아래)과, "155건 중 119건"은 실습지 문제 4의 Confusion Matrix와 맞춘다.</li>
-        <li>"~해서 ~생긴다"처럼 결과를 원인으로 못 박은 문장을 찾는다.</li>
-      </ol>
-    </div>
-    <div class="callout success">
-      <b class="tag">노트북 5단계 숫자 대조 셀 실행 결과</b>
-      <pre style="margin:.3rem 0 0;white-space:pre-wrap;">정확도: 80.3%
-기준선(모두 합격): 78.9%
-불합격 예측: 1개
-  공정명   설비번호   온도_C
-2  식각  EQ-04  289.8</pre>
-    </div>
-    <button class="reveal-btn">틀린 곳 정답 보기</button>
-    <div class="answer-box">
-      <b>이 응답 예시의 두 곳은 연습을 위해 일부러 심은 오류다.</b> 나머지 숫자(80.3%, 78.9%, 155건 중 119건, 289.8도, 식각·EQ-04)는 모두 맞다.
-      <ol>
-        <li><b>틀린 숫자</b> — "불합격으로 예측한 로트는 <b>2개</b>" → 실제 출력은 <b>1개</b>다(3번째 로트만). 고친 문장: "새 로트 9개 중 결정 트리가 불합격으로 예측한 로트는 1개(3번째 로트, 식각·EQ-04)입니다."</li>
-        <li><b>원인 단정</b> — "온도가 낮아서 불합격이 생깁니다" → 그 로트의 온도가 9개 중 가장 낮은 것은 맞다. 그러나 아직 검사하지 않은 로트의 <b>예측</b>일 뿐이고, 함께 나타난 값이라는 것만으로 원인이라 할 수 없다.
-        고친 문장: "3번째 로트는 온도가 9개 중 가장 낮아(289.8도) 먼저 살펴볼 로트이며, 온도는 불합격의 원인 후보로 확인해 볼 값입니다." (PART 1 Orange 트리의 첫 갈림길도 온도_C ≤ 293.9였다.)</li>
-      </ol>
-    </div>
-  </section>
-
   <section class="block" id="part3">
     <h2><span class="step-badge">PART 3</span> 실습지</h2>
     <p><a href="worksheet.html">9차시 실습지</a>를 열고 순서대로 푼다.</p>
     <ol>
-      <li><b>문제 1~2 (파이썬, 노트북 6단계)</b> — <code>온도_C</code> 한 열로 모델을 만들어 채점한다. 문제 2는 빈칸 없이 직접 쓴다.</li>
+      <li><b>문제 1~2 (파이썬, 노트북 5단계)</b> — <code>온도_C</code> 한 열로 모델을 만들어 채점한다. 문제 2는 빈칸 없이 직접 쓴다.</li>
       <li><b>문제 3 (Orange · 웨이퍼 패턴)</b> — 첫 질문, CA와 기준선, 가장 애매한 새 웨이퍼를 읽는다.</li>
       <li><b>문제 4 (Orange · 공정 기록)</b> — 캔버스 메모 ⑤를 이어 CA와 놓친 불합격을 읽고, 새 로트 예측을 파이썬과 비교한다.</li>
     </ol>
@@ -976,7 +930,6 @@ print(f"새 로트 {len(new_lots)}개 중 불합격 예측 {(new_lots['예측'] 
         <div class="answer-box">웨이퍼 패턴: CA <b>0.946</b> vs 기준선 50%.<br>
         공정 기록: Orange CA 0.777 vs 기준선 0.793(놓친 불합격 155건 중 119건), 파이썬 80.3% vs 78.9%, 온도 한 열 78.2% — 정확도가 "무조건 합격"보다 뚜렷하게 높지 않다.<br>
         새 로트: Orange는 9개 모두 합격이고 불합격 확률은 1·7번째 로트(0.356)가 가장 높다. 파이썬은 3번째 로트만 -1이다. 도구마다 의심한 로트가 다르니 1·3·7번째를 먼저 살펴볼 후보로 두고, ⑦ 검사는 그대로 한다.</div></li>
-      <li>ChatGPT 응답 예시: 틀린 숫자 1곳과 원인 단정 1곳을 고쳤다. 잘 맞히는 것과 원인을 아는 것은 다르다.</li>
     </ul>
     <div class="callout success">
       <b class="tag">오늘의 반도체 이해 포인트</b>
@@ -988,9 +941,15 @@ print(f"새 로트 {len(new_lots)}개 중 불합격 예측 {(new_lots['예측'] 
     <p>복습 문제 전체는 <code>quiz.json</code>(수업 후 자율 복습)에 있다. 아래는 그중 일부다.</p>
 
     <div class="quiz-item">
-      <div class="q">Q1. (서술) Tree Viewer의 첫 질문이 <code>온도_C</code>였다. "온도 때문에 불합격이 났다"고 보고해도 될까? 한 문장으로 답해 보자.</div>
-      <button class="reveal-btn">예시 답안 보기</button>
-      <div class="answer-box">"아직 안 된다. 트리는 기록을 잘 나누는 열로 온도를 골랐을 뿐이라, 온도는 불합격의 원인 후보다. 원인이라고 하려면 온도만 바꿔 보는 실험이나 설비 점검 같은 다른 근거가 필요하다."</div>
+      <div class="q">Q1. (객관식) Tree Viewer의 첫 질문이 <code>온도_C</code>였다. 보고 문장으로 가장 알맞은 것은?</div>
+      <ul class="options">
+        <li>A. 온도 때문에 불합격이 났습니다.</li>
+        <li>B. 트리가 기록을 잘 나누는 열로 온도를 골랐으니, 온도는 불합격의 원인 후보입니다.</li>
+        <li>C. 온도는 합격여부와 아무 관계가 없습니다.</li>
+        <li>D. 온도만 맞추면 불합격이 사라집니다.</li>
+      </ul>
+      <button class="reveal-btn">정답 보기</button>
+      <div class="answer-box">정답: B. 트리는 기록을 잘 나누는 열로 온도를 골랐을 뿐이라, 온도는 불합격의 원인 후보다. 원인이라고 하려면 온도만 바꿔 보는 실험이나 설비 점검 같은 다른 근거가 필요하다.</div>
     </div>
   </section>
 
