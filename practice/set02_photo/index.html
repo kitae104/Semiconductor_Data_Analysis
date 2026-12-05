@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>종합 실습 2 — 노광</title>
+<link rel="icon" href="../../assets/images/site/chip-favicon.png" type="image/png">
+<link rel="stylesheet" href="../../assets/css/common.css">
+<link rel="stylesheet" href="../../assets/css/print.css">
+<style>html.locked main.page:not(#practiceLock), html.locked .site-footer, html.locked #backToTop{display:none;}
+html:not(.locked) #practiceLock{display:none;}</style>
+<script>if(sessionStorage.getItem("practice-unlocked")!=="2cec8cf0e321c284fa0c2ebef804aac18bf1cbb85546f89e7e3d0b6aa8b9d2cf")document.documentElement.classList.add("locked");</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-row">
+    <a class="brand" href="../../index.html"><img src="../../assets/images/site/chip-macro-logo.jpg" alt="" aria-hidden="true" class="brand-logo" width="34" height="34" /> 반도체 데이터 분석 10차시 과정</a>
+    <nav class="week-nav"><a href="../index.html">문제 목록</a><a href="../set01_etch/index.html">식각</a><a href="../set02_photo/index.html" class="current">노광</a><a href="../set03_cvd/index.html">증착</a></nav>
+  </div>
+</header>
+<main class="page" id="practiceLock">
+  <div class="hero">
+    <span class="badge purple">종합 실습 문제</span>
+    <h1>비밀번호를 입력하세요</h1>
+    <p class="lede">종합 실습 문제는 수업 시간에 공개한다. 강사가 알려 준 비밀번호를 넣으면 문제가 열린다.</p>
+    <form id="lockForm" class="btn-row" autocomplete="off">
+      <input id="lockInput" type="password" inputmode="numeric" aria-label="비밀번호" placeholder="비밀번호" style="font-size:1rem;padding:.55rem .8rem;border:1px solid var(--line);border-radius:var(--radius);">
+      <button class="btn-primary" type="submit">열기</button>
+    </form>
+    <div id="lockError" class="callout danger" hidden><b class="tag">확인</b> 비밀번호가 맞지 않는다. 다시 입력해 보자.</div>
+  </div>
+</main>
+<script>
+document.getElementById("lockForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  var v = document.getElementById("lockInput").value.trim();
+  var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v));
+  var hex = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  if (hex === "2cec8cf0e321c284fa0c2ebef804aac18bf1cbb85546f89e7e3d0b6aa8b9d2cf") {
+    sessionStorage.setItem("practice-unlocked", hex);
+    document.documentElement.classList.remove("locked");
+    window.scrollTo(0, 0);
+  } else {
+    document.getElementById("lockError").hidden = false;
+    document.getElementById("lockInput").select();
+  }
+});
+</script>
+<main class="page">
+  <div class="hero">
+    <span class="badge purple">종합 실습 2 · 노광</span>
+    <h1>노광 선폭 측정 기록에서 문제점 찾기</h1>
+    <p class="today-question">오늘의 질문: <b>"불합격이 늘었다는데, 데이터와 공정 중 어디에 문제가 있을까?"</b></p>
+    <p class="lede"><b>미션</b> — 노광(포토) 공정 담당자에게서 연락이 왔다. "요즘 선폭이 규격을 벗어나는 웨이퍼가 늘었어요. 노광기 3대의 측정 기록을 줄 테니 어디부터 점검하면 좋을지 알려 주세요."
+    기록 <code>photo_cd.csv</code>(246행 10열)를 받아 <b>① 데이터 자체의 문제</b>(빈칸·중복·있을 수 없는 값)와 <b>② 공정의 문제</b>(어느 노광기의 무엇을 먼저 살펴볼지)를 팀이 함께 찾아 보고하자.</p>
+    <div class="btn-row">
+      <a class="btn-primary" href="set02_student.ipynb" download>학생용 노트북 받기</a>
+      <a class="btn-secondary" href="photo_cd.csv" download>데이터 CSV 받기</a>
+    </div>
+  </div>
+
+  <section class="block">
+    <h2>시작하기 전에 — 공정과 이 기록 이해하기</h2>
+    <div class="callout concept">
+      <b class="tag">비유 — 빛으로 찍는 도장, 초점 맞추기</b>
+      노광은 웨이퍼 위에 빛을 쬐어 회로 무늬를 찍는 공정이다. 사진을 찍을 때 초점이 맞지 않으면 사진 속 선이 흐려지고 굵기가 달라지는 것처럼, 노광에서도 빛의 양과 초점이 맞아야 무늬의 <b>선폭</b>(선의 굵기)이 정해진 범위(규격) 안에 들어온다. 빛을 쬐는 장비를 <b>노광기</b>라고 한다. 이 기록에는 노광기 3대(EXP-1·EXP-2·EXP-3)가 나온다.
+    </div>
+    <p>한 행은 웨이퍼 한 장의 한 위치를 잰 기록이다. 웨이퍼마다 중앙·중간·가장자리 3곳을 재고, 로트 하나(웨이퍼 4장)는 한 노광기에서 찍는다.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>열 이름</th><th>뜻</th><th>예시 값</th></tr></thead>
+        <tbody>
+          <tr><td><code>측정번호</code></td><td>측정한 차례</td><td>1 ~ 240</td></tr>
+          <tr><td><code>로트번호</code></td><td>함께 움직이는 웨이퍼 묶음 이름</td><td>LOT-001</td></tr>
+          <tr><td><code>웨이퍼번호</code></td><td>로트 안에서 몇 번째 웨이퍼인지</td><td>1 ~ 4</td></tr>
+          <tr><td><code>노광기</code></td><td>무늬를 찍은 노광기 이름</td><td>EXP-1, EXP-2, EXP-3</td></tr>
+          <tr><td><code>작업조</code></td><td>그 로트를 맡은 작업조</td><td>A조, B조, C조</td></tr>
+          <tr><td><code>측정위치</code></td><td>웨이퍼에서 잰 곳</td><td>중앙, 중간, 가장자리</td></tr>
+          <tr><td><code>노광량_mJcm2</code></td><td>쬔 빛의 양(mJ/cm², 넓이당 빛 에너지)</td><td>25 근처</td></tr>
+          <tr><td><code>포커스오차_nm</code></td><td>초점이 어긋난 정도(nm). 0에 가까울수록 초점이 잘 맞음</td><td>0 ~ 80</td></tr>
+          <tr><td><code>선폭_nm</code></td><td>찍힌 선의 굵기(nm, 10억분의 1 m)</td><td>45 근처</td></tr>
+          <tr><td><code>합격여부</code></td><td>1 = 합격, -1 = 불합격. 선폭이 <b>42 이상 48 이하</b>면 합격</td><td>1, -1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout warn"><b class="tag">알림</b> 이 기록은 수업용으로 만든 가상 데이터다. 실제 공장·설비의 기록이 아니며, 포커스오차·노광량과 선폭 사이의 관계도 이 데이터 안에서만 성립하도록 만들었다.</div>
+  </section>
+
+  <section class="block">
+    <h2>팀으로 푸는 방법</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>역할</th><th>하는 일</th></tr></thead>
+        <tbody>
+          <tr><td>진행</td><td>문제를 소리 내어 읽고, 팀 결정 때 모두의 의견을 한 번씩 듣는다.</td></tr>
+          <tr><td>코드</td><td>노트북에 빈칸을 채우고 실행한다. 화면을 팀원에게 보여 준다.</td></tr>
+          <tr><td>기록</td><td>출력 숫자와 팀 결정을 적어 두고, 문제 8의 최종 보고서를 정리한다.</td></tr>
+          <tr><td>AI 질문</td><td>막히면 ChatGPT 질문을 보내고, 받은 답이 우리 표의 열 이름·숫자와 맞는지 확인한다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="pt-list">
+      <li>역할은 문제 1~3, 4~6, 7~8마다 바꿔서 모두가 코드를 한 번 이상 쳐 본다. 팀이 3명이면 진행과 기록을 한 사람이 맡는다.</li>
+      <li>맨 위의 버튼으로 학생용 노트북과 CSV를 받아 <b>같은 폴더</b>에 둔다. 노트북 <code>set02_student.ipynb</code>를 열고 단계마다 빈칸(<code>____</code>)을 채워 위에서부터 차례로 실행한다. 문제 번호와 노트북 단계 번호가 같다.</li>
+      <li><b>팀 결정</b> 상자가 나오면 코드를 멈추고 상의해서 고른다. 정답이 하나가 아닌 결정도 있다. 고른 이유를 숫자로 말할 수 있으면 된다. 고른 것은 문제 8의 최종 보고서에 쓴다.</li>
+      <li>막히면 <b>ChatGPT에 물어보기</b> 상자의 질문을 복사해 붙여 넣는다. AI가 준 코드는 내 표의 열 이름(<code>clean</code>, <code>선폭_nm</code> 등)과 맞는지 확인하고 쓴다.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2>문제 1 — 데이터 읽고 훑어보기 (노트북 1단계)</h2>
+    <p><b>목표</b>: 표가 몇 행 몇 열인지, 어떤 값이 들어 있는지 눈으로 확인한다.</p>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 1단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: CSV를 읽는 함수 이름과, (행 수, 열 수)를 보여 주는 이름을 채우세요.
+import pandas as pd
+
+df = pd.____("photo_cd.csv", encoding="utf-8")
+print(df.____)</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 1단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 앞 5행을 보여 주는 함수 이름을 채우세요.
+df.____()</code></pre>
+    </div>
+    <p>표는 몇 행 몇 열인가? 측정 240건의 기록이라는데 행 수가 맞나? 앞 5행은 어느 노광기, 어느 작업조의 기록인가?</p>
+    <div class="callout concept">
+      <b class="tag">ChatGPT에 물어보기</b>
+      <div class="code-block">
+        <div class="code-label"><span>복사해서 붙여 넣기</span><button class="copy-btn">복사</button></div>
+        <pre style="white-space:pre-wrap;"><code>파이썬 pandas가 처음이야. "photo_cd.csv" 파일을 utf-8로 읽어서 df에 담고, 행 수와 열 수, 앞 5행을 보는 코드를 알려줘. 각 줄이 무슨 뜻인지도 한 줄씩 설명해줘.</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>문제 2 — 데이터 품질 점검하기 (노트북 2단계)</h2>
+    <p><b>목표</b>: 분석하기 전에 기록이 믿을 만한지 점검한다. 숫자 요약에서 <b>있을 수 없는 값</b>, <code>isna</code>로 <b>빈칸</b>, <code>duplicated</code>로 <b>중복 행</b>을 찾는다.</p>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 2단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 숫자 열마다 개수·평균·최솟값·최댓값을 보여 주는 함수 이름을 채우세요.
+df.____()</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 2단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 열마다 빈칸 개수를 세는 함수 이름을 채우세요.
+print(df.____().sum())</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 2단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 앞 행과 완전히 똑같은 행인지 묻는 함수 이름을 채우세요.
+print(df.____().sum())</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 2단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 선폭이 1보다 작은 행만 골라 보세요.
+print(df[df["선폭_nm"] ____ 1])</code></pre>
+    </div>
+    <p>① <code>describe()</code>에서 <code>min</code>·<code>max</code>가 이상한 열은? ② 빈칸이 있는 열과 개수는? ③ 중복 행은 몇 개인가? ④ 선폭이 1보다 작은 행은 몇 개이고, 그 행들의 다른 값과 합격여부는 정상처럼 보이나? 이 값은 실제 측정값일까, 기록 오류일까?</p>
+    <div class="callout warn"><b class="tag">주의</b> <code>describe()</code>의 <code>count</code> 줄도 본다. 다른 열보다 작은 열에는 빈칸이 있다. <code>mean</code>(평균)은 이상한 값 몇 개에도 크게 흔들리므로, 평균과 중앙값(50%)이 크게 다른 열이 있는지 살펴보자.</div>
+    <div class="callout concept">
+      <b class="tag">ChatGPT에 물어보기</b>
+      <div class="code-block">
+        <div class="code-label"><span>복사해서 붙여 넣기</span><button class="copy-btn">복사</button></div>
+        <pre style="white-space:pre-wrap;"><code>pandas의 describe() 결과를 읽는 법을 초보자에게 알려줘. count·mean·50%·min·max 줄에서 각각 무엇을 보면 빈칸이나 있을 수 없는 값(센서 오류, 단위 실수 등)을 찾을 수 있는지 예를 들어 설명해줘.</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>문제 3 — 데이터 정리하기 (노트북 3단계)</h2>
+    <p><b>목표</b>: 문제 2에서 찾은 것을 정리하고, 정리할 때마다 행 수를 확인한다. 정리한 표는 <code>clean</code>에 담아 문제 4부터 쓴다.</p>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 3단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 중복 행을 지우는 함수와 빈칸 행을 지우는 함수 이름을 채우세요.
+clean = df.____()
+print(clean.shape)
+clean = clean.____()
+print(clean.shape)</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 3단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 선폭이 1보다 큰 행만 남기세요.
+clean = clean[clean["선폭_nm"] ____ 1]
+print(clean.shape)</code></pre>
+    </div>
+    <p>단계마다 행 수는 어떻게 줄었나? 최종 <code>clean</code>은 몇 행인가?</p>
+    <div class="callout warn"><b class="tag">주의</b> 첫 셀을 다시 실행하면 <code>clean</code>이 처음부터 다시 만들어지므로 둘째 셀도 다시 실행해야 한다. 결과가 이상하면 노트북 1단계부터 차례로 다시 실행한다.</div>
+    <div class="callout practice">
+      <b class="tag">팀 결정 1 — 빈칸이 있는 행을 지울까, 남길까?</b>
+      <p>빈칸은 <code>노광량_mJcm2</code> 열에만 있다. 두 가지 중 하나를 고른다.<br><b>A. 지운다</b>: <code>dropna()</code>로 빈칸이 있는 행을 모두 지운다. 모든 열이 채워진 행만 남아 계산이 간단하다.<br><b>B. 남긴다</b>: 그 행의 <code>선폭_nm</code>와 <code>합격여부</code>는 멀쩡하므로 지우지 않는다(첫 셀의 <code>dropna</code> 두 줄을 지운다).</p>
+      <ul class="pt-list"><li>우리가 찾으려는 것(선폭 불합격의 원인 후보)에 <code>노광량_mJcm2</code> 열이 꼭 필요한가?</li><li>지우면 몇 행이 버려지나? 버려진 행에 불합격 웨이퍼가 섞여 있다면?</li><li>고른 쪽과 이유를 기록 담당이 적어 둔다. 이후 문제의 숫자는 고른 쪽에 따라 조금 달라질 수 있다.</li></ul>
+    </div>
+    <div class="callout concept">
+      <b class="tag">ChatGPT에 물어보기</b>
+      <div class="code-block">
+        <div class="code-label"><span>복사해서 붙여 넣기</span><button class="copy-btn">복사</button></div>
+        <pre style="white-space:pre-wrap;"><code>pandas에서 중복 행을 지우고, 빈칸이 있는 행을 지우는 코드를 알려줘. 빈칸이 한 열에만 있을 때 그 행을 지우는 것과 남겨 두는 것의 장단점을 데이터 분석 초보자에게 설명해줘.</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>문제 4 — 선폭 분포와 불합격 수 (노트북 4단계)</h2>
+    <p><b>목표</b>: 히스토그램으로 선폭가 어떻게 퍼져 있는지 보고, 규격(42~48)을 벗어난 측정을 센다.</p>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 4단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 히스토그램 함수 이름과 그릴 열 이름을 채우세요.
+import matplotlib.pyplot as plt
+plt.rcParams["font.family"] = "Malgun Gothic"
+plt.rcParams["axes.unicode_minus"] = False
+
+plt.____(clean[____], bins=20)
+plt.xlabel("선폭_nm")
+plt.ylabel("측정 수")
+plt.show()</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 4단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: "또는"을 뜻하는 기호를 채우세요. 두 숫자가 같으면 합격여부 열이 규격과 맞는 것입니다.
+out = clean[(clean["선폭_nm"] &lt; 42) ____ (clean["선폭_nm"] &gt; 48)]
+print(len(out))
+print((clean["합격여부"] == -1).sum())</code></pre>
+    </div>
+    <p>① 히스토그램은 좌우가 비슷한가, 아니면 한쪽으로 꼬리가 길게 늘어졌나? ② 규격 밖 측정은 몇 건이고, 너무 가는 쪽(42 미만)과 너무 굵은 쪽(48 초과) 중 어느 쪽인가?</p>
+    <div class="callout concept">
+      <b class="tag">ChatGPT에 물어보기</b>
+      <div class="code-block">
+        <div class="code-label"><span>복사해서 붙여 넣기</span><button class="copy-btn">복사</button></div>
+        <pre style="white-space:pre-wrap;"><code>pandas에서 "선폭_nm" 열이 42보다 작거나 48보다 큰 행만 고르는 코드를 알려줘. 조건 두 개를 "또는"으로 이을 때 괄호를 왜 꼭 써야 하는지도 설명해줘.</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>문제 5 — 노광기별·작업조별 합격률 비교 (노트북 5단계)</h2>
+    <p><b>목표</b>: 전체 합격률을 구한 뒤 노광기별, 작업조별, 팀이 고른 열별로 나눠 어디에서 차이가 나는지 본다.</p>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 5단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 합격을 뜻하는 숫자를 채우세요.
+clean["합격"] = clean["합격여부"] == ____
+print(clean["합격"].mean() * 100)</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 5단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 묶을 열 이름을 채우세요.
+print((clean.groupby(____)["합격"].mean() * 100).round(1))</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 5단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 이번에는 작업조별로 묶어 보세요.
+print((clean.groupby(____)["합격"].mean() * 100).round(1))</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 5단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 팀이 고른 열 이름을 채우세요(팀 결정 2).
+print((clean.groupby(____)["합격"].mean() * 100).round(1))</code></pre>
+    </div>
+    <p>① 전체 합격률은? ② 합격률이 가장 낮은 노광기와 그 값은? ③ 작업조별, 팀이 고른 열별 합격률은 노광기별만큼 차이가 나나?</p>
+    <div class="callout warn"><b class="tag">주의</b> <code>합격여부</code>(1/-1)를 그대로 평균 내면 합격률이 아니다. 1과 -1이 서로 지워진다. 꼭 <code>합격</code>(True/False) 열을 만들어 평균 낸다.</div>
+    <div class="callout practice">
+      <b class="tag">팀 결정 2 — 하나 더 묶어 볼 열과 '차이가 크다'의 기준</b>
+      <p>노광기·작업조 말고 하나 더 묶어 볼 열을 팀이 고른다. 후보: <code>웨이퍼번호</code>, <code>측정위치</code>, <code>로트번호</code>. 마지막 셀에 그 열 이름을 넣는다.</p>
+      <ul class="pt-list"><li>그 열을 고른 이유는? (예: 특정 웨이퍼 번호에서 문제가 생길 것 같아서)</li><li>합격률이 몇 %p 넘게 차이 나면 '차이가 크다'고 볼지 팀 기준을 정한다. 그 기준으로 보면 어느 열이 '먼저 살펴볼 곳'인가?</li><li>고른 열·기준·결과를 기록 담당이 적어 둔다.</li></ul>
+    </div>
+    <div class="callout concept">
+      <b class="tag">ChatGPT에 물어보기</b>
+      <div class="code-block">
+        <div class="code-label"><span>복사해서 붙여 넣기</span><button class="copy-btn">복사</button></div>
+        <pre style="white-space:pre-wrap;"><code>pandas 표 clean에 "합격여부" 열(1=합격, -1=불합격)이 있어. True/False로 된 "합격" 열을 만들고, "노광기" 열별로 합격률(%)을 소수점 한 자리로 구하는 코드를 알려줘. True/False의 평균이 왜 비율이 되는지도 설명해줘.</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>문제 6 — 선폭와 함께 움직이는 값 찾기 (노트북 6단계)</h2>
+    <p><b>목표</b>: 노광량·포커스오차 중 선폭와 가장 함께 움직이는 것을 상관계수로 찾고, 산점도로 모양을 확인한다.</p>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 6단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 첫 줄(노광량_mJcm2)을 보고, 둘째 줄은 포커스오차 열 이름을 채우세요.
+print(clean["노광량_mJcm2"].corr(clean["선폭_nm"]))
+print(clean[____].corr(clean["선폭_nm"]))</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 6단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 상관계수가 0에서 가장 먼 열 이름과, 산점도 함수 이름을 채우세요.
+x = ____
+plt.____(clean[x], clean["선폭_nm"])
+plt.xlabel(x)
+plt.ylabel("선폭_nm")
+plt.show()</code></pre>
+    </div>
+    <p>① 상관계수가 0에서 가장 먼 열은? 부호(+/-)는 무엇을 뜻하나? ② 산점도에서 점들은 어떤 모양인가? 규격 밖 점들은 x값이 어디에 모여 있나? ③ 문제 3에서 있을 수 없는 값을 지우지 않았다면 결과가 어떻게 달라졌을까?</p>
+    <div class="callout concept">
+      <b class="tag">ChatGPT에 물어보기</b>
+      <div class="code-block">
+        <div class="code-label"><span>복사해서 붙여 넣기</span><button class="copy-btn">복사</button></div>
+        <pre style="white-space:pre-wrap;"><code>상관계수가 0.9, -0.8, 0.0일 때 각각 두 값이 어떻게 함께 움직인다는 뜻인지 초보자에게 설명해줘. 상관계수가 크다고 해서 한쪽이 다른 쪽의 원인이라고 말할 수 없는 이유도 예를 들어 알려줘.</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>문제 7 — 문제 노광기만 골라 위치별로 보기 (노트북 7단계)</h2>
+    <p><b>목표</b>: 합격률이 가장 낮은 노광기만 골라 측정위치별 합격률을 비교한다. 그다음 팀이 정한 포커스오차 기준으로 나눠 합격률을 비교한다.</p>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 7단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 문제 5에서 합격률이 가장 낮았던 노광기 이름과, 묶을 열 이름을 채우세요.
+exp = clean[clean["노광기"] == ____]
+print((exp.groupby(____)["합격"].mean() * 100).round(1))</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 7단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 팀이 정한 포커스오차 기준을 채우세요(팀 결정 3).
+cut = ____
+big = exp[exp["포커스오차_nm"] &gt; cut]
+small = exp[exp["포커스오차_nm"] &lt;= cut]
+print(f"포커스오차 큰 쪽 {len(big)}건 합격률: {big['합격'].mean() * 100:.1f}%")
+print(f"포커스오차 작은 쪽 {len(small)}건 합격률: {small['합격'].mean() * 100:.1f}%")</code></pre>
+    </div>
+    <p>① 이 노광기에서 합격률이 가장 낮은 측정위치는? ② 팀이 정한 기준으로 나눈 두 쪽의 합격률은? ③ 첫 셀의 노광기 이름을 다른 노광기로 바꿔 보자. 위치별 차이가 같은가?</p>
+    <div class="callout warn"><b class="tag">주의</b> 노광기 이름은 따옴표 안에 대문자·하이픈까지 정확히 쓴다(<code>"EXP-1"</code>처럼). 소문자로 쓰면 오류 없이 빈 표가 되고, 합격률은 <code>nan%</code>로 나온다.</div>
+    <div class="callout practice">
+      <b class="tag">팀 결정 3 — 포커스오차 몇부터 위험할까?</b>
+      <p>문제 6의 산점도를 함께 보고, 포커스오차가 몇보다 크면 선폭이 규격(42) 아래로 떨어지기 시작하는지 팀이 기준(<code>cut</code>)을 정한다. 예: 20, 30, 40 등.</p>
+      <ul class="pt-list"><li>기준을 두 가지로 바꿔 실행해 보자. 결론(포커스오차가 큰 쪽이 더 나쁘다)이 바뀌나, 숫자만 바뀌나?</li><li>한쪽 건수가 너무 적으면(예: 10건 미만) 그 합격률을 믿을 수 있을까?</li><li>최종 기준과 고른 이유를 기록 담당이 적어 둔다(최종 보고서에 쓴다).</li></ul>
+    </div>
+    <div class="callout concept">
+      <b class="tag">ChatGPT에 물어보기</b>
+      <div class="code-block">
+        <div class="code-label"><span>복사해서 붙여 넣기</span><button class="copy-btn">복사</button></div>
+        <pre style="white-space:pre-wrap;"><code>반도체 노광 공정에서 웨이퍼의 중앙과 가장자리의 측정값이 다르게 나오는 경우가 있다고 들었어. 데이터 분석 초보자에게, 위치별로 나눠 비교하면 무엇을 알 수 있는지 쉬운 비유로 설명해줘.</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>문제 8 — 최종 보고서 쓰기 (노트북 8단계)</h2>
+    <p><b>목표</b>: 문제 1~7의 답과 팀 결정으로 담당자에게 보낼 보고서를 완성한다. <b>8-1</b>에서 데이터를 먼저 설명하고, <b>8-2</b>에서 근거 그림을 만든 뒤, <b>8-3</b>의 보고서 틀에 맞춰 정리한다. 보고서를 다 채우면 <b>어떤 데이터를, 어떻게 분석했고, 무엇을 알게 되었는지</b>가 차례로 담긴다. 상관과 비교만으로는 원인을 확정할 수 없으므로 <b>"원인"이 아니라 "원인 후보"</b>로 쓴다.</p>
+    <h3>8-1 데이터 먼저 설명하기</h3>
+    <p>보고서를 읽는 사람은 우리 데이터를 본 적이 없다. 결과보다 먼저 <b>어떤 데이터였는지</b>(크기·열 구성·빈칸·중복)를 한 표와 한 그래프로 정리한다.</p>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 8단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 열마다 빈칸 개수를 세는 함수 이름을 채우세요(문제 2에서 썼습니다).
+print(f"원본: {df.shape[0]}행 {df.shape[1]}열")
+print(f"중복 행: {df.duplicated().sum()}개")
+print(f"정리 후(clean): {clean.shape[0]}행")
+overview = pd.DataFrame({
+    "자료형": df.dtypes.astype(str),
+    "빈칸 수": df.____().sum(),
+    "서로 다른 값 수": df.nunique(),
+})
+overview</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 8단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 막대그래프를 그리는 함수 이름을 채우세요.
+miss = df.isna().sum()
+plt.____(miss.index, miss.values)
+plt.xticks(rotation=45)
+plt.ylabel("빈칸 수")
+plt.title("그림 A. 열별 빈칸 수(정리 전 원본)")
+plt.show()</code></pre>
+    </div>
+    <p>① 원본은 몇 행 몇 열이고, 정리 후 몇 행인가? ② 표 A에서 숫자 열과 글자 열은 각각 어느 열인가? 서로 다른 값 수가 3인 열은 무엇을 뜻하나? ③ 그림 A에서 막대가 서 있는 열은? 문제 2의 결과와 같은가?</p>
+    <h3>8-2 보고서에 넣을 그림 만들기</h3>
+    <p>숫자만 적힌 보고서는 읽는 사람이 머릿속으로 그림을 그려야 한다. 단락마다 근거가 되는 그림을 하나씩 붙이면 한눈에 이해된다. 그림 1~3은 앞 문제의 그래프에 <b>규격선·전체 합격률선·색</b>을 더한 것이고, 그림 4는 문제 7의 결과를 그림으로 바꾼 것이다.</p>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 8단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 규격의 아래 끝과 위 끝 숫자를 채우세요.
+plt.hist(clean["선폭_nm"], bins=20)
+plt.axvline(____, color="red", linestyle="--")
+plt.axvline(____, color="red", linestyle="--")
+plt.xlabel("선폭_nm")
+plt.ylabel("측정 수")
+plt.title("그림 1. 선폭 분포(빨간 점선 = 규격)")
+plt.show()</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 8단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 묶을 열 이름을 채우세요(문제 5).
+rate = clean.groupby(____)["합격"].mean() * 100
+plt.bar(rate.index, rate.values)
+plt.axhline(clean["합격"].mean() * 100, color="gray", linestyle="--")
+plt.ylabel("합격률(%)")
+plt.title("그림 2. 노광기별 합격률(회색 점선 = 전체 합격률)")
+plt.show()</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 8단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 문제 6에서 상관계수가 0에서 가장 멀었던 열 이름을 채우세요.
+x = ____
+ok = clean[clean["합격여부"] == 1]
+ng = clean[clean["합격여부"] == -1]
+plt.scatter(ok[x], ok["선폭_nm"], label="합격")
+plt.scatter(ng[x], ng["선폭_nm"], color="red", label="불합격")
+plt.axhline(42, color="red", linestyle="--")
+plt.axhline(48, color="red", linestyle="--")
+plt.xlabel(x)
+plt.ylabel("선폭_nm")
+plt.legend()
+plt.title(f"그림 3. {x}와 선폭(빨간 점 = 불합격)")
+plt.show()</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>Python — 노트북 8단계</span><button class="copy-btn">복사</button></div>
+      <pre><code># TODO: 문제 7 첫 셀에서 묶은 열 이름을 채우세요.
+pos = exp.groupby(____)["합격"].mean() * 100
+plt.bar(pos.index, pos.values)
+plt.ylabel("합격률(%)")
+plt.title(f"그림 4. {exp['노광기'].iloc[0]} 노광기의 측정위치별 합격률")
+plt.show()</code></pre>
+    </div>
+    <p>그림마다 보고서에 쓸 문장을 하나씩 말해 보자. ① 그림 1: 빨간 점선 밖 막대는 어느 쪽에 있나? ② 그림 2: 회색 점선보다 크게 낮은 노광기는? ③ 그림 3: 빨간 점은 x값이 어디에 모여 있나? ④ 그림 4: 팀 기준선의 양쪽이 어떻게 다른가?</p>
+    <div class="callout warn"><b class="tag">주의</b> 그래프 제목의 그림 번호를 보고서 단락에 그대로 적는다(예: "그림 2를 보면 …"). 그림을 붙이고 끝내지 말고, 그림에서 무엇을 봐야 하는지 한 문장으로 같이 쓴다.</div>
+    <div class="callout success"><b class="tag">그림을 보고서에 붙이기</b> 노트북의 그래프 위에서 마우스 오른쪽 버튼 → 이미지 복사(또는 다른 이름으로 저장)를 누른 뒤 보고서 문서에 붙인다.</div>
+    <h3>8-3 보고서 틀에 맞춰 정리하기</h3>
+    <p>8-1·8-2의 출력과 앞 문제의 답, 팀 결정으로 아래 보고서 틀의 빈칸을 채운다. 단락마다 괄호 안의 문제에서 답을 가져온다. 숫자는 노트북 출력에서 그대로 옮기고, (가 / 나)처럼 고르는 칸은 맞는 쪽만 남긴다. <b>붙일 그림</b>이 적힌 단락에는 그 그림을 붙이고, 그림에서 보이는 것을 한 문장으로 덧붙인다.</p>
+    <div class="callout practice">
+      <b class="tag">보고서 틀 — 반도체 노광(포토) 공정 불합격 분석 보고</b>
+      <p><b>1. 분석한 것</b> (문제 1)<br>노광 공정에서 선폭이 규격(42~48 nm)을 벗어나는 불합격이 늘어, 노광기 3대의 측정 기록 (    )행을 분석했다.</p>
+      <p><b>2. 데이터 소개</b> (문제 1·2, 8-1)<br>분석한 기록은 (    )행 (    )열이다. 한 행은 웨이퍼 한 장의 한 위치를 잰 기록이다. 열은 구분 정보 6개(측정번호·로트번호·웨이퍼번호·노광기·작업조·측정위치), 센서 값 (    )개(노광량·포커스오차), 결과 2개(선폭_nm·합격여부)로 이루어져 있다. 빈칸은 (    ) 열에만 (    )개 있고, 완전히 같은 중복 행이 (    )개, 있을 수 없는 값이 (    ) 열에 (    )개 있었다.<br>→ 붙일 그림: 표 A, 그림 A</p>
+      <p><b>3. 데이터 정리</b> (문제 3)<br>팀은 빈칸이 있는 행을 (지우기 / 남기기)로 정했다. 이유는 (    )이다. 중복 행과 있을 수 없는 값을 지워 최종 (    )행으로 분석했다.</p>
+      <p><b>4. 불합격의 모습</b> (문제 4)<br>규격 밖 측정은 (    )건이고, 모두 선이 너무 (가늘게 / 굵게) 찍힌 것이다.<br>→ 붙일 그림: 그림 1</p>
+      <p><b>5. 어디에서 생겼나</b> (문제 5)<br>전체 합격률은 (    )%인데 (    ) 노광기는 (    )%로 가장 낮다. 작업조와 (    ) 열은 차이가 (    )%p로 (크다 / 작다).<br>→ 붙일 그림: 그림 2</p>
+      <p><b>6. 무엇과 함께 움직였나</b> (문제 6)<br>선폭과 가장 함께 움직인 값은 (    )(상관계수 (    ))로, 이 값이 클수록 선폭이 (가늘어졌다 / 굵어졌다).<br>→ 붙일 그림: 그림 3</p>
+      <p><b>7. 좁혀 본 결과</b> (문제 7)<br>(    ) 노광기에서는 (    ) 위치의 합격률이 (    )%로 가장 낮다. 포커스오차가 팀이 정한 기준 (    )보다 큰 측정의 합격률은 (    )%, 작은 측정은 (    )%다.<br>→ 붙일 그림: 그림 4</p>
+      <p><b>8. 결론</b> (문제 1~7)<br>따라서 (    ) 노광기의 (    ) 위치에서 생긴 (    )이(가) 불합격의 원인 후보다. 이 데이터만으로 원인이라고 확정할 수는 없으므로, (    )을(를) 더 확인할 것을 요청한다.</p>
+    </div>
+    <div class="callout concept">
+      <b class="tag">ChatGPT에 물어보기 — 보고서 다듬기</b>
+      <div class="code-block">
+        <div class="code-label"><span>복사해서 붙여 넣기</span><button class="copy-btn">복사</button></div>
+        <pre style="white-space:pre-wrap;"><code>아래는 반도체 노광(포토) 공정 데이터를 분석한 우리 팀의 보고서야. 숫자는 바꾸지 말고, 담당자가 읽기 쉽게 문장을 다듬어줘. "원인"이라고 단정한 표현이 있으면 "원인 후보"로 고쳐줘.
+
+(여기에 우리 보고서 붙여 넣기)</code></pre>
+      </div>
+    </div>
+    <div class="callout warn"><b class="tag">주의</b> AI가 다듬은 보고서의 숫자가 내 출력과 같은지 한 줄씩 대조한다. AI가 숫자를 바꾸거나, 데이터에 없는 이야기를 덧붙일 수 있다.</div>
+  </section>
+
+</main>
+<button id="backToTop" title="맨 위로">↑</button>
+<footer class="site-footer">반도체 및 반도체 공정 데이터 분석 · 종합 실습 2 · 노광</footer>
+<script src="../../assets/js/common.js"></script>
+</body>
+</html>

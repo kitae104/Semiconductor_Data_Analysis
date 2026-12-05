@@ -317,6 +317,7 @@
                     <a href="#journey">학습 여정</a>
                     <a href="#demo">강의 자료 데모</a>
                     <a href="#curriculum">전체 커리큘럼</a>
+                    <!-- practice-menu --><a href="#practice">종합 실습 문제</a><!-- /practice-menu -->
                 </nav>
             </div>
         </header>
@@ -1221,6 +1222,36 @@
                             숫자와 원인 표현을 확인해 결론 문장 세 줄로 정리.
                         </p>
                     </a>
+                    <!-- practice-card -->
+                    <div class="week-card" id="practice">
+                        <div class="num">종합 실습</div>
+                        <h3>반도체 공정 데이터에서 문제점 찾기 — 팀 실습 3문제</h3>
+                        <p>
+                            식각·노광·증착 기록 중 하나를 골라 <b>pandas</b>로 품질 점검·비교·상관을 하고,
+                            팀이 상의해 정한 기준으로 원인 후보를 좁혀 최종 보고서로 정리.
+                        </p>
+                        <form id="practiceForm" class="btn-row" autocomplete="off">
+                            <input id="practiceInput" type="password" inputmode="numeric" aria-label="종합 실습 비밀번호" placeholder="비밀번호" style="font-size:1rem;padding:.5rem .7rem;border:1px solid var(--line);border-radius:var(--radius);width:9rem;">
+                            <button class="btn-primary" type="submit">문제 열기</button>
+                        </form>
+                        <p id="practiceError" hidden>비밀번호가 맞지 않습니다. 다시 입력해 보세요.</p>
+                        <script>
+                        document.getElementById("practiceForm").addEventListener("submit", async function (e) {
+                            e.preventDefault();
+                            var v = document.getElementById("practiceInput").value.trim();
+                            var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v));
+                            var hex = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+                            if (hex === "2cec8cf0e321c284fa0c2ebef804aac18bf1cbb85546f89e7e3d0b6aa8b9d2cf") {
+                                sessionStorage.setItem("practice-unlocked", hex);
+                                location.href = "practice/index.html";
+                            } else {
+                                document.getElementById("practiceError").hidden = false;
+                                document.getElementById("practiceInput").select();
+                            }
+                        });
+                        </script>
+                    </div>
+                    <!-- /practice-card -->
                 </div>
             </section>
 

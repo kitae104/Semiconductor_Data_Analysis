@@ -9,6 +9,8 @@ test/test1.md
 test/test1_answer.md
 
 # >>> practice (practice/_build/publish.py가 관리)
-practice/
+practice/_build/
+practice/**/answers.md
+practice/**/*_solution.ipynb
 data/weekly/practice/
 # <<< practice
