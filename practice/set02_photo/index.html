@@ -8,45 +8,14 @@
 <link rel="icon" href="../../assets/images/site/chip-favicon.png" type="image/png">
 <link rel="stylesheet" href="../../assets/css/common.css">
 <link rel="stylesheet" href="../../assets/css/print.css">
-<style>html.locked main.page:not(#practiceLock), html.locked .site-footer, html.locked #backToTop{display:none;}
-html:not(.locked) #practiceLock{display:none;}</style>
-<script>if(sessionStorage.getItem("practice-unlocked")!=="2cec8cf0e321c284fa0c2ebef804aac18bf1cbb85546f89e7e3d0b6aa8b9d2cf")document.documentElement.classList.add("locked");</script>
 </head>
 <body>
 <header class="site-header">
   <div class="header-row">
-    <a class="brand" href="../../index.html"><img src="../../assets/images/site/chip-macro-logo.jpg" alt="" aria-hidden="true" class="brand-logo" width="34" height="34" /> 반도체 데이터 분석 10차시 과정</a>
+    <a class="brand" href="../../index.html"><img src="../../assets/images/site/chip-macro-logo.jpg" alt="" aria-hidden="true" class="brand-logo" width="34" height="34" /> 반도체공정데이터 AI분석 과정</a>
     <nav class="week-nav"><a href="../index.html">문제 목록</a><a href="../set01_etch/index.html">식각</a><a href="../set02_photo/index.html" class="current">노광</a><a href="../set03_cvd/index.html">증착</a></nav>
   </div>
 </header>
-<main class="page" id="practiceLock">
-  <div class="hero">
-    <span class="badge purple">종합 실습 문제</span>
-    <h1>비밀번호를 입력하세요</h1>
-    <p class="lede">종합 실습 문제는 수업 시간에 공개한다. 강사가 알려 준 비밀번호를 넣으면 문제가 열린다.</p>
-    <form id="lockForm" class="btn-row" autocomplete="off">
-      <input id="lockInput" type="password" inputmode="numeric" aria-label="비밀번호" placeholder="비밀번호" style="font-size:1rem;padding:.55rem .8rem;border:1px solid var(--line);border-radius:var(--radius);">
-      <button class="btn-primary" type="submit">열기</button>
-    </form>
-    <div id="lockError" class="callout danger" hidden><b class="tag">확인</b> 비밀번호가 맞지 않는다. 다시 입력해 보자.</div>
-  </div>
-</main>
-<script>
-document.getElementById("lockForm").addEventListener("submit", async function (e) {
-  e.preventDefault();
-  var v = document.getElementById("lockInput").value.trim();
-  var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v));
-  var hex = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
-  if (hex === "2cec8cf0e321c284fa0c2ebef804aac18bf1cbb85546f89e7e3d0b6aa8b9d2cf") {
-    sessionStorage.setItem("practice-unlocked", hex);
-    document.documentElement.classList.remove("locked");
-    window.scrollTo(0, 0);
-  } else {
-    document.getElementById("lockError").hidden = false;
-    document.getElementById("lockInput").select();
-  }
-});
-</script>
 <main class="page">
   <div class="hero">
     <span class="badge purple">종합 실습 2 · 노광</span>
@@ -352,7 +321,7 @@ document.getElementById("lockForm").addEventListener("submit", async function (e
 
 </main>
 <button id="backToTop" title="맨 위로">↑</button>
-<footer class="site-footer">반도체 및 반도체 공정 데이터 분석 · 종합 실습 2 · 노광</footer>
+<footer class="site-footer">반도체공정데이터 AI분석 과정 · 종합 실습 2 · 노광</footer>
 <script src="../../assets/js/common.js"></script>
 <script src="../../assets/js/quiz.js"></script>
 </body>

@@ -46,7 +46,7 @@
 <body>
 <header class="site-header">
   <div class="header-row">
-    <a class="brand" href="../../index.html"><img src="../../assets/images/site/chip-macro-logo.jpg" alt="" aria-hidden="true" class="brand-logo" width="34" height="34" /> 반도체 데이터 분석 10차시 과정
+    <a class="brand" href="../../index.html"><img src="../../assets/images/site/chip-macro-logo.jpg" alt="" aria-hidden="true" class="brand-logo" width="34" height="34" /> 반도체공정데이터 AI분석 과정
       <small>Semiconductor Process Data Analysis</small>
     </a>
     <nav class="week-nav">
@@ -64,7 +64,7 @@
   <!-- 섹션 반복 -->
 </main>
 
-<footer class="site-footer">반도체 및 반도체 공정 데이터 분석 10차시 과정 · {N}차시 · 교육용 자료(가상 데이터 사용)</footer>
+<footer class="site-footer">반도체공정데이터 AI분석 과정 · {N}차시 · 교육용 자료(가상 데이터 사용)</footer>
 <script src="../../assets/js/common.js"></script>
 <script src="../../assets/js/quiz.js"></script>
 </body>
@@ -82,7 +82,7 @@
 ```html
 <header class="site-header">
   <div class="header-row">
-    <a class="brand" href="../../index.html"><img src="../../assets/images/site/chip-macro-logo.jpg" alt="" aria-hidden="true" class="brand-logo" width="34" height="34" /> 반도체 데이터 분석 10차시 과정</a>
+    <a class="brand" href="../../index.html"><img src="../../assets/images/site/chip-macro-logo.jpg" alt="" aria-hidden="true" class="brand-logo" width="34" height="34" /> 반도체공정데이터 AI분석 과정</a>
     <nav class="week-nav"><a href="index.html">← {N}차시 강의로</a></nav>
   </div>
 </header>
